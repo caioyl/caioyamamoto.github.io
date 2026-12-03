@@ -140,7 +140,14 @@ footer{padding:8px 24px 18px;font-size:12px;color:var(--muted);border-top:1px so
 .emb .controls{padding-top:4px;gap:4px 8px}
 .emb .opts{gap:2px 10px;font-size:12px}
 .emb .btn{font-size:12px;padding:3px 7px}
-@media (min-width:901px){.emb main{grid-template-columns:minmax(0,1fr) 270px}.emb aside{padding-right:10px}}</style>
+@media (min-width:901px){.emb main{grid-template-columns:minmax(0,1fr) 360px}.emb aside{padding-right:10px}}
+aside{display:flex;flex-direction:column;gap:12px}
+aside .card+.card{margin-top:0}
+aside>*{flex:none}
+#cardQuiz{order:-2}
+aside #cardMap{order:-1;background:var(--surface);border:2px solid var(--red);padding:10px 12px}
+#cardMap h3{margin:0 0 8px;font-size:17px;font-weight:800;color:var(--ink);text-transform:none;letter-spacing:0}
+#cardMap .cap{font-size:13px;color:var(--text)}</style>
 <script>if(window!==window.top) document.documentElement.classList.add('emb');</script>
 </head>
 <body>
@@ -305,7 +312,7 @@ let th=TH0, ph=PH0, ct, st, cp, sp, S=50, OX=0, OY=0;
 function setView(w,h,yr,zTop=ZTOP){ ct=Math.cos(th); st=Math.sin(th); cp=Math.cos(ph); sp=Math.sin(ph);
   let rmin=1e9,rmax=-1e9,umin=1e9,umax=-1e9;
   for(const x of [X0,X1]) for(const y of yr) for(const z of [ZB,zTop]){ const r=x*ct+y*st, f=-x*st+y*ct, u=z*cp+f*sp; rmin=Math.min(rmin,r); rmax=Math.max(rmax,r); umin=Math.min(umin,u); umax=Math.max(umax,u); }
-  const pad=26; S=Math.min((w-2*pad)/(rmax-rmin),(h-2*pad)/(umax-umin));
+  const pad=w<600?44:12; S=Math.min((w-2*pad)/(rmax-rmin),(h-2*pad)/(umax-umin));
   OX=w/2-S*(rmin+rmax)/2; OY=h/2+S*(umin+umax)/2; }
 function P(x,y,z){ const f=-x*st+y*ct; return [OX+(x*ct+y*st)*S, OY-(z*cp+f*sp)*S]; }
 
@@ -968,8 +975,15 @@ function updSpeed(){ const d=SPD[cur], cm=d.r*d.y*p; let dist;
 /* ---------- mapa "Onde acontece" ---------- */
 const LIM=JSON.parse($('limites').textContent);
 const MAPCL={dorsal:['OSR'],rifte:['CRB'],ocCont:['SUB'],ocOc:['SUB'],colisao:['CCB'],transf:['OTF','CTF']};
-const MAPEX={dorsal:[['Islândia',-19,64.9],['Dorsal do Pacífico Leste',-112,-20]],rifte:[['Vale do Rifte',36.5,-1],['Mar Vermelho',38.5,20]],
-  ocCont:[['Andes',-70,-20]],ocOc:[['Marianas',145,15],['Aleutas',-175,52],['Pequenas Antilhas',-61,14]],colisao:[['Himalaia',85,28],['Alpes',10,46]],transf:[['San Andreas',-120.5,36]]};
+/* trechos de exemplo: nome, caixa [oeste, leste, sul, norte], classes PB2002 e posicao do rotulo [lon, lat] */
+const MAPREG={
+  dorsal:[['Dorsal Mesoatlântica',[-48,-5,-55,72],['OSR'],[-52,20],'right'],['Dorsal do Pacífico Leste',[-118,-100,-55,23],['OSR'],[-118,-38],'right']],
+  rifte:[['Vale do Rifte',[27,42,-26,11],['CRB'],[48,-14],'left'],['Mar Vermelho',[32,43.5,12,30],['OSR','CRB','OTF','CTF'],[48,24],'left']],
+  ocCont:[['Andes',[-83,-68,-46,7],['SUB'],[-88,-22],'right']],
+  ocOc:[['Marianas',[139,149,11,25],['SUB'],[136,18],'right'],['Aleutas',[-180,-153,48,60],['SUB'],[-165,42],'left'],['Pequenas Antilhas',[-63,-57,10,19],['SUB'],[-53,15],'left']],
+  colisao:[['Himalaia',[72,97,25,37],['CCB'],[84,17],'left']],
+  transf:[['San Andreas',[-125,-114,31,41],['CTF'],[-129,30],'right']]};
+const TIPO={OSR:'#0A1F6E',CRB:'#0A1F6E',SUB:'#EA2429',OCB:'#EA2429',CCB:'#EA2429',OTF:'#F2A900',CTF:'#F2A900'};
 let landFeat=null;
 try{ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json').then(r=>r.json()).then(t=>{ landFeat=topojson.feature(t,t.objects.land); drawMap(); }).catch(()=>{}); }catch(err){}
 function sizeCanvas(c,W,H){ const dpr=window.devicePixelRatio||1; c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); c.style.height=H+'px'; const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); return g; }
@@ -980,17 +994,23 @@ function drawMap(){
   if(landFeat){ const feats=landFeat.features||[landFeat]; g.fillStyle='#E9EDF4';
     for(const f of feats){ const gm=f.geometry; if(!gm) continue; const polys= gm.type==='Polygon'?[gm.coordinates]:(gm.type==='MultiPolygon'?gm.coordinates:[]);
       for(const pg of polys){ g.beginPath(); for(const ring of pg){ ring.forEach((q,i)=>{ i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])); }); g.closePath(); } g.fill('evenodd'); } } }
-  const strokeCl=(cl,color,lw)=>{ g.strokeStyle=color; g.lineWidth=lw; g.lineJoin='round'; g.lineCap='round'; g.beginPath();
-    for(const ln of (LIM[cl]||[])){ for(let i=0;i+1<ln.length;i+=2){ const lon=ln[i], lat=ln[i+1]; if(i===0||Math.abs(lon-ln[i-2])>180) g.moveTo(X(lon),Y(lat)); else g.lineTo(X(lon),Y(lat)); } }
-    g.stroke(); };
-  for(const cl of Object.keys(LIM)) strokeCl(cl,'#C2CCE0',0.8);
-  for(const cl of MAPCL[cur]) strokeCl(cl,C.red,1.6);
-  g.font=`700 11px ${FONT}`; g.textBaseline='middle'; g.lineJoin='round';
-  for(const [name,lon,lat] of MAPEX[cur]){ const x=X(lon), y=Y(lat); g.beginPath(); g.arc(x,y,3.5,0,2*Math.PI); g.fillStyle=C.navy; g.fill();
-    const tw=g.measureText(name).width; let left=true; if(x+7+tw>W-3) left=false;
-    const tx= left? x+7 : x-7; const ty=Math.max(8,Math.min(H-8,y)); g.textAlign=left?'left':'right';
-    g.lineWidth=3.2; g.strokeStyle='rgba(255,255,255,0.95)'; g.strokeText(name,tx,ty); g.fillStyle=C.navy; g.fillText(name,tx,ty); }
-  $('mapcap').textContent='Em vermelho, os limites deste tipo. Dados: Bird (2003), PB2002.'+((cur==='ocCont'||cur==='ocOc')?' (subducção: oceano-continente e oceano-oceano aparecem juntos)':'');
+  const trace=(cl,box)=>{ for(const ln of (LIM[cl]||[])){ let open=false;
+      for(let i=2;i+1<ln.length;i+=2){ const x0=ln[i-2], y0=ln[i-1], x1=ln[i], y1=ln[i+1], mx=(x0+x1)/2, my=(y0+y1)/2;
+        if(Math.abs(x1-x0)>180||(box&&(mx<box[0]||mx>box[1]||my<box[2]||my>box[3]))){ open=false; continue; }
+        if(!open) g.moveTo(X(x0),Y(y0)); g.lineTo(X(x1),Y(y1)); open=true; } } };
+  const stroke=(classes,color,lw,box,alpha=1)=>{ g.beginPath(); for(const cl of classes) trace(cl,box);
+    g.globalAlpha=alpha; g.strokeStyle=color; g.lineWidth=lw; g.lineJoin='round'; g.lineCap='round'; g.stroke(); g.globalAlpha=1; };
+  const main=TIPO[MAPCL[cur][0]];
+  /* faixa sob o trecho de exemplo, depois os limites do movimento retratado */
+  for(const [,box] of MAPREG[cur]) stroke(MAPCL[cur],main,9,box,0.28);
+  stroke(MAPCL[cur],main,1.6);
+  g.font=`700 10.5px ${FONT}`; g.textBaseline='middle'; g.lineJoin='round';
+  for(const [name,,,pos,align] of MAPREG[cur]){ const tw=g.measureText(name).width;
+    let x=X(pos[0]); x= align==='right'? Math.max(tw+3,x) : Math.min(W-tw-3,x); const y=Math.max(8,Math.min(H-8,Y(pos[1])));
+    g.textAlign=align; g.lineWidth=3.2; g.strokeStyle='rgba(255,255,255,0.95)'; g.strokeText(name,x,y); g.fillStyle=C.navy; g.fillText(name,x,y); }
+  $('cardMap').style.borderColor=main;
+  const nome={dorsal:'Dorsais oceânicas',rifte:'Rifts continentais',ocCont:'Zonas de subducção',ocOc:'Zonas de subducção',colisao:'Colisões continentais',transf:'Falhas transformantes'}[cur];
+  $('mapcap').innerHTML=`<i style="display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px;background:${main}"></i>${nome}. A faixa marca o trecho do exemplo. Dados: Bird (2003), PB2002.`;
 }
 
 /* ---------- corte em escala real (1.000 km x 200 km) ---------- */
@@ -1120,6 +1140,95 @@ function frame(t){ const dt=Math.min(0.25,(t-last)/1000); last=t;
   requestAnimationFrame(frame); }
 resize(); selectModel('dorsal'); requestAnimationFrame(frame);
 if(document.fonts) document.fonts.ready.then(()=>{});
+</script>
+<style>
+.stage>.controls~.controls{display:none}
+body.show-opts .stage>.controls~.controls{display:flex}
+@media (min-width:901px){body.hide-info main{grid-template-columns:minmax(0,1fr)}body.hide-info aside{display:none}}
+</style>
+<script>
+{ const row=document.querySelector('.stage>.controls');
+  const add=(text,cls,onclick)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn '+cls; b.textContent=text; b.onclick=()=>onclick(b); row.appendChild(b); return b; };
+  add('Opções','',b=>b.setAttribute('aria-expanded',document.body.classList.toggle('show-opts'))).setAttribute('aria-expanded','false');
+  const info=add('Ocultar explicação','info-toggle',b=>{ b.textContent=document.body.classList.toggle('hide-info')?'Mostrar explicação':'Ocultar explicação'; });
+  document.getElementById('quizBtn').addEventListener('click',()=>{ document.body.classList.remove('hide-info'); info.textContent='Ocultar explicação'; }); }
+</script>
+<style>
+/* sem rolagem: painel em abas, reduzido quando nao cabe */
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+main{flex:1;min-height:0;position:relative;grid-template-rows:minmax(0,1fr);align-items:stretch}
+.stage{display:flex;flex-direction:column;min-height:0}
+.cvwrap{flex:1;min-height:0;overflow:hidden}
+.cvwrap canvas{position:absolute;left:0;top:0}
+aside{display:block;min-height:0;overflow:hidden;padding-top:8px;padding-bottom:8px}
+#panel{display:flex;flex-direction:column;gap:8px}
+#panel .card{margin:0}
+#cardQuiz{order:-3}
+#panel #cardMap{order:-2;background:var(--surface);border:2px solid var(--red);padding:8px 10px}
+#ptabs{order:-1;display:flex;gap:4px;flex-wrap:wrap}
+#ptabs .tab{padding:3px 10px;font-size:12.5px}
+#panel[data-tab=exp] #cardScript,#panel[data-tab=exp] #cardScale,#panel[data-tab=exp] #leg,#panel[data-tab=exp] #cardModel h3,
+#panel[data-tab=rot] #cardModel,#panel[data-tab=rot] #cardScale,
+#panel[data-tab=leg] #cardScript,#panel[data-tab=leg] #cardScale,#panel[data-tab=leg] #cardModel>:not(h3):not(#leg),
+#panel[data-tab=esc] #cardScript,#panel[data-tab=esc] #cardModel,#panel[data-tab=esc] #cardMap{display:none}
+body.quiz #ptabs,body.quiz #panel .qhide{display:none}
+#escala summary{pointer-events:none}
+.overlay{overflow:hidden;align-items:center}
+.twrap{overflow:visible}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .stage{padding:4px 8px}
+  aside{display:none;position:absolute;inset:0;z-index:20;background:var(--bg);padding:8px 12px}
+  body.show-info aside,body.quiz aside{display:block}
+  body.quiz aside{top:55%}
+  .btn.info-toggle{display:inline-block}
+  header .sub,footer,nav .grp>span,.hint,.spd{display:none}
+  header{padding-top:6px}
+  h1{font-size:17px}
+  nav{gap:4px;padding:6px 8px}
+  nav .tab{font-size:11.5px;padding:3px 8px}
+}
+</style>
+<script>
+{ const aside=document.querySelector('aside'), panel=document.createElement('div'), bar=document.createElement('div');
+  panel.id='panel'; panel.dataset.tab='exp'; bar.id='ptabs';
+  while(aside.firstChild) panel.appendChild(aside.firstChild);
+  aside.appendChild(panel); panel.appendChild(bar);
+  const escala=document.getElementById('escala');
+  for(const [key,text] of [['exp','Explicação'],['rot','Roteiro'],['leg','Legenda'],['esc','Escala real']]){
+    const b=document.createElement('button'); b.type='button'; b.className='tab'+(key==='exp'?' on':''); b.textContent=text;
+    b.onclick=()=>{ panel.dataset.tab=key; for(const o of bar.children) o.classList.toggle('on',o===b); if(key==='esc') escala.open=true; window.dispatchEvent(new Event('resize')); };
+    bar.appendChild(b); }
+  const shrink=(el,w,h)=>{ el.style.zoom=1; for(let z=1;z>0.4;z-=0.04){ el.style.zoom=z; const r=el.getBoundingClientRect(); if(r.height<=h+0.5&&r.width<=w+0.5) break; } };
+  const fit=()=>{
+    const cs=getComputedStyle(aside); if(aside.clientHeight) shrink(panel,aside.clientWidth,aside.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));
+    const m=document.querySelector('.overlay.on .mpanel'); if(m) shrink(m,innerWidth-16,innerHeight-16); };
+  const mo=new MutationObserver(fit);
+  for(const el of [panel,document.getElementById('modal')]) mo.observe(el,{subtree:true,childList:true,characterData:true});
+  mo.observe(document.getElementById('modal'),{attributes:true,attributeFilter:['class']});
+  mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+  new ResizeObserver(fit).observe(aside); new ResizeObserver(fit).observe(panel);
+  window.addEventListener('resize',fit); fit();
+  const info=document.querySelector('.info-toggle');
+  info.addEventListener('click',()=>{ if(innerWidth>900) return; document.body.classList.remove('hide-info'); info.textContent=document.body.classList.toggle('show-info')?'Fechar explicação':'Explicação'; window.dispatchEvent(new Event('resize')); });
+  if(innerWidth<=900) info.textContent='Explicação';
+}
+</script>
+<style>
+#map{cursor:zoom-in}
+#openMap{display:block;width:100%;margin-top:6px}
+#bigMap{position:fixed;inset:0;z-index:60;display:none;border:0;padding:8px;background:#fff;cursor:zoom-out}
+#bigMap.on{display:block}
+#bigMap img{width:100%;height:100%;object-fit:contain}
+</style>
+<script>
+{ const big=document.createElement('button'); big.type='button'; big.id='bigMap'; big.setAttribute('aria-label','Fechar o mapa');
+  const img=document.createElement('img'); img.src='../../assets/imagens/placas_mapa_limites.png'; img.loading='lazy';
+  img.alt='Mapa mundial dos limites divergentes, convergentes e transformantes entre placas'; big.appendChild(img); document.body.appendChild(big);
+  const open=()=>{ big.classList.add('on'); big.focus(); }, close=()=>big.classList.remove('on');
+  big.onclick=close; document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  const b=document.createElement('button'); b.type='button'; b.id='openMap'; b.className='btn'; b.textContent='Ver o mapa dos limites de placas'; b.onclick=open;
+  document.getElementById('cardMap').appendChild(b); document.getElementById('map').addEventListener('click',open); }
 </script>
 </body>
 </html>

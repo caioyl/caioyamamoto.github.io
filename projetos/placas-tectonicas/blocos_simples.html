@@ -54,7 +54,7 @@ main>*{flex:none}
 .controls{padding-top:6px;gap:6px 12px}
 .play{width:36px;height:36px;font-size:15px}
 .btn{padding:4px 9px}
-main>.cvwrap:not(:fullscreen){flex:1 1 0;min-height:180px;width:100%;aspect-ratio:auto;container-type:size;display:grid;place-items:center;border:0;background:none}
+main>.cvwrap:not(:fullscreen){flex:1 1 0;min-height:120px;width:100%;aspect-ratio:auto;container-type:size;display:grid;place-items:center;border:0;background:none}
 .cvwrap:not(:fullscreen) canvas{width:min(100cqw,100cqh*16/9);height:min(100cqh,100cqw*9/16);border:1px solid var(--line);border-radius:8px}
 </style>
 <style>.emb header,.emb footer{display:none}</style>
@@ -122,7 +122,7 @@ function setView(vp,bb){
   ct=Math.cos(th); st=Math.sin(th); cp=Math.cos(ph); sp=Math.sin(ph);
   let rmin=1e9,rmax=-1e9,umin=1e9,umax=-1e9;
   for(const bx of (Array.isArray(bb)?bb:[bb])) for(const x of bx.x)for(const y of bx.y)for(const z of bx.z){ const r=x*ct+y*st,f=-x*st+y*ct,u=z*cp+f*sp; rmin=Math.min(rmin,r);rmax=Math.max(rmax,r);umin=Math.min(umin,u);umax=Math.max(umax,u); }
-  const fm=ETP?0.95:0.88; S=Math.min(vp.w*fm/(rmax-rmin),vp.h*fm/(umax-umin));
+  const fm=ETP?0.95:0.97; S=Math.min(vp.w*fm/(rmax-rmin),vp.h*fm/(umax-umin));
   OX=vp.x+vp.w/2-S*(rmin+rmax)/2; OY=vp.y+vp.h/2+S*(umin+umax)/2;
   LW=Math.max(2.5,0.045*S);
 }
@@ -770,6 +770,15 @@ window.__dbg={set(mm,pp){ m=mm; tCyc=pp*T; playing=false; syncUI(); document.que
   try{ await Promise.race([Promise.all([document.fonts.load('800 40px Chivo'),document.fonts.load('400 40px "Permanent Marker"')]),new Promise(r=>setTimeout(r,1500))]); }catch(e){}
   resize(); requestAnimationFrame(frame);
 })();
+</script>
+<style>
+main>.controls~.controls{display:none}
+body.show-opts main>.controls~.controls{display:flex}
+</style>
+<script>
+{ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='Opções'; b.setAttribute('aria-expanded','false');
+  b.onclick=()=>b.setAttribute('aria-expanded',document.body.classList.toggle('show-opts'));
+  document.querySelector('main>.controls').appendChild(b); }
 </script>
 </body>
 </html>

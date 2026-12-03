@@ -28,39 +28,33 @@
         </script>
         <section id="project">
             <div class="container">
-                <div class="header">
-                    <h2>Animação - Movimentos das Placas Tectônicas</h2>
-                    <hr>
-                </div>
                 <div class="placas-tabs">
+                    <h2>Placas Tectônicas</h2>
                     <button type="button" class="on" data-src="./placas-tectonicas/blocos_tectonicos_v2.html">Completa</button>
                     <button type="button" data-src="./placas-tectonicas/blocos_simples.html">Para slides</button>
                     <a id="placas-full" href="./placas-tectonicas/blocos_tectonicos_v2.html" target="_blank">Abrir em tela inteira</a>
                 </div>
                 <iframe id="placas-frame" src="./placas-tectonicas/blocos_tectonicos_v2.html" title="Animação das placas tectônicas" allow="fullscreen"></iframe>
-                <p class="placas-intro">Animações dos limites de placas tectônicas para sala de aula. Arraste o bloco para girar. <strong>Ferramentas:</strong> JavaScript · Canvas 2D</p>
             </div>
         </section>
     </div>
     <style>
         #project { min-height: 0; }
-        #project > .container { width: 96vw; margin-left: calc(50% - 48vw); }
-        #project .header h2 { font-size: 1.2rem; margin: 6px 0 0; }
-        #project .header hr { display: none; }
-        .placas-intro { margin: 6px 0; font-size: 0.85rem; }
+        #project > .container { width: 98vw; margin-left: calc(50% - 49vw); }
+        .placas-tabs h2 { font-size: 1.1rem; margin: 0 8px 0 0; }
         .placas-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
         .placas-tabs button { font: inherit; cursor: pointer; border: 1px solid #ccc; background: #fff; border-radius: 999px; padding: 4px 14px; }
         .placas-tabs button.on { background: #111; border-color: #111; color: #fff; }
         .placas-tabs a { margin-left: auto; color: inherit; font-size: 0.9rem; }
-        #placas-frame { display: block; width: 100%; height: 75vh; min-height: 420px; border: 1px solid #e0e0e0; border-radius: 10px; background: #fff; box-sizing: border-box; }
+        #placas-frame { display: block; width: 100%; height: 75vh; border: 1px solid #e0e0e0; border-radius: 10px; background: #fff; box-sizing: border-box; }
+        body { overflow: hidden; }
     </style>
     <script src="../js/scripts.js"></script>
     <script>
         const frame = document.getElementById('placas-frame');
         function fitFrame() {
             const top = frame.getBoundingClientRect().top + window.scrollY;
-            const intro = document.querySelector('.placas-intro').offsetHeight;
-            frame.style.height = (window.innerHeight - top - intro - 14) + 'px';
+            frame.style.height = (window.innerHeight - top - 6) + 'px';
         }
         window.addEventListener('resize', fitFrame);
         window.addEventListener('load', fitFrame);
