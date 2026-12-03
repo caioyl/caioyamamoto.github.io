@@ -111,6 +111,37 @@ footer{padding:8px 24px 18px;font-size:12px;color:var(--muted);border-top:1px so
 #cardModel.scr #mdesc,#cardModel.scr #mex{display:none}
 #cardModel.scr #mhide{display:block}
 </style>
+<style>
+/* caber na tela (telas largas): o painel lateral rola por dentro */
+@media (min-width:901px){
+  body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  header{padding-top:8px}
+  h1{font-size:20px}
+  .sub{font-size:12px}
+  nav{padding-top:6px;padding-bottom:6px}
+  .tab{padding:4px 10px;font-size:13px}
+  main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .stage{display:flex;flex-direction:column;min-height:0}
+  .cvwrap{flex:1;min-height:0;overflow:hidden}
+  .cvwrap canvas{position:absolute;left:0;top:0}
+  .controls{padding-top:6px;gap:6px 10px}
+  .play{width:36px;height:36px;font-size:15px}
+  .btn{padding:4px 8px}
+  aside{min-height:0;overflow-y:auto;padding-top:8px;padding-bottom:8px}
+  footer{margin-top:0;padding-top:4px;padding-bottom:6px;font-size:11px}
+}
+</style>
+<style>.emb header,.emb footer{display:none}
+.emb nav{padding:6px 12px;gap:6px 12px}
+.emb .grp>span{display:none}
+.emb .tab{padding:3px 9px;font-size:12px}
+.emb .spd,.emb .hint{display:none}
+.emb .stage{padding:4px 8px 6px 12px}
+.emb .controls{padding-top:4px;gap:4px 8px}
+.emb .opts{gap:2px 10px;font-size:12px}
+.emb .btn{font-size:12px;padding:3px 7px}
+@media (min-width:901px){.emb main{grid-template-columns:minmax(0,1fr) 270px}.emb aside{padding-right:10px}}</style>
+<script>if(window!==window.top) document.documentElement.classList.add('emb');</script>
 </head>
 <body>
 <header>
@@ -145,6 +176,9 @@ footer{padding:8px 24px 18px;font-size:12px;color:var(--muted);border-top:1px so
     <div class="controls">
       <div class="opts">
         <label><input type="checkbox" id="oLab" checked> Rótulos</label>
+        <label><input type="checkbox" class="oGrp" value="camadas" checked> Camadas e placas</label>
+        <label><input type="checkbox" class="oGrp" value="formas" checked> Relevo e estruturas</label>
+        <label><input type="checkbox" class="oGrp" value="processos" checked> Processos</label>
         <label><input type="checkbox" id="oArr" checked> Setas de movimento</label>
         <label><input type="checkbox" id="oFlow" checked> Correntes no manto</label>
       </div>
@@ -278,9 +312,9 @@ function P(x,y,z){ const f=-x*st+y*ct; return [OX+(x*ct+y*st)*S, OY-(z*cp+f*sp)*
 /* ---------- canvas ---------- */
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let CW=900, CH=560;
-function resize(){ const w=cv.parentElement.clientWidth; const h=Math.max(340,Math.min(window.innerHeight*0.68,w*0.66)); const dpr=window.devicePixelRatio||1;
+function resize(){ const w=cv.parentElement.clientWidth; const h=window.innerWidth>900?Math.max(160,cv.parentElement.clientHeight):Math.max(240,Math.min(window.innerHeight*0.5,w*0.75)); const dpr=window.devicePixelRatio||1;
   CW=w; CH=h; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+'px'; ctx.setTransform(dpr,0,0,dpr,0,0); }
-window.addEventListener('resize',resize);
+window.addEventListener('resize',resize); new ResizeObserver(()=>resize()).observe(cv.parentElement);
 
 function path3(pts){ ctx.beginPath(); for(let i=0;i<pts.length;i++){ const s=P(pts[i][0],pts[i][1],pts[i][2]); i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]); } ctx.closePath(); }
 function pathF(pts,close=true){ ctx.beginPath(); for(let i=0;i<pts.length;i++){ const s=P(pts[i][0],0,pts[i][1]); i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]); } if(close) ctx.closePath(); }
@@ -311,8 +345,16 @@ function pin3(x,y,z,label){ const a=P(x,y,z), b=P(x,y,z+0.5);
   if(label&&showLabels) haloText(label,b[0]+10,b[1],12,'left',C.navy); }
 
 /* ---------- desenho dos rótulos ---------- */
+const hiddenGroups=new Set();
+function labelGroup(t){
+  if(/Magma|Terremoto|subducção|se fechando|se rompe/.test(t)) return 'processos';
+  if(/Dorsal|Vale|Mar invade|Falha|Vulc|Fossa|ordilheira|Arco|Estrada|Cerca|Rio/.test(t)) return 'formas';
+  return 'camadas';
+}
+document.addEventListener('change',e=>{ const c=e.target; if(c.classList.contains('oGrp')) c.checked?hiddenGroups.delete(c.value):hiddenGroups.add(c.value); });
 function drawLabels(list,surfZ){
   if(!showLabels||!list) return;
+  list=list.filter(l=>!hiddenGroups.has(labelGroup(l.text)));
   ctx.textBaseline='middle';
   for(const L of list){
     let z=L.at[2]; if(z==='top') z=surfZ(L.at[0],L.at[1]);

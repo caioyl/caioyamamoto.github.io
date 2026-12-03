@@ -41,6 +41,24 @@ input[type=text]{font:inherit;font-size:13px;width:110px;border:1px solid var(--
 select{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:5px 6px;color:var(--ink);background:var(--surface)}
 @media (max-width:700px){h1{font-size:21px}}
 </style>
+<style>
+/* caber na tela: o desenho ocupa a altura que sobra */
+body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{width:100%;padding-top:8px}
+h1{font-size:20px}
+.sub{font-size:12px}
+main{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:8px}
+main>*{flex:none}
+.tabs{margin:4px 0 6px;gap:6px}
+.tab{padding:4px 10px;font-size:13px}
+.controls{padding-top:6px;gap:6px 12px}
+.play{width:36px;height:36px;font-size:15px}
+.btn{padding:4px 9px}
+main>.cvwrap:not(:fullscreen){flex:1 1 0;min-height:180px;width:100%;aspect-ratio:auto;container-type:size;display:grid;place-items:center;border:0;background:none}
+.cvwrap:not(:fullscreen) canvas{width:min(100cqw,100cqh*16/9);height:min(100cqh,100cqw*9/16);border:1px solid var(--line);border-radius:8px}
+</style>
+<style>.emb header,.emb footer{display:none}</style>
+<script>if(window!==window.top) document.documentElement.classList.add('emb');</script>
 </head>
 <body>
 <header>

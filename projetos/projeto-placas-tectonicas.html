@@ -32,116 +32,44 @@
                     <h2>Animação - Movimentos das Placas Tectônicas</h2>
                     <hr>
                 </div>
-                <div class="content-project">
-                    <div class="text-project">
-                        <p>Animações interativas em 3D dos tipos de limite de placas tectônicas, desenvolvidas para uso em sala de aula. Cada versão foi pensada para um contexto diferente: slides rápidos, apresentação com maior detalhe ou exploração livre com quiz e mapa.</p>
-                        <p>As animações são desenhadas em tempo real via Canvas 2D, com projeção isométrica customizada, iluminação por normais e transições suaves. O usuário pode arrastar para girar o bloco, controlar a velocidade e baixar frames ou vídeo.</p>
-                        <p><strong>Ferramentas:</strong> JavaScript · Canvas 2D · HTML/CSS</p>
-                    </div>
-                    <div class="placas-links-container">
-                        <div class="placas-cards">
-                            <a href="./placas-tectonicas/blocos_simples.html" class="placas-card" target="_blank">
-                                <div class="placas-card-preview">
-                                    <img src="../assets/imagens/placas_dorsal.jpg" alt="Versão simplificada">
-                                </div>
-                                <div class="placas-card-info">
-                                    <div class="placas-card-title">Versão Simplificada</div>
-                                    <div class="placas-card-desc">Blocos e setas pintadas, estilo lousa ou colorido. 7 modos: divergente, convergente, transformante, três lado a lado, antes/depois e etapas. Ideal para slides.</div>
-                                </div>
-                            </a>
-                            <a href="./placas-tectonicas/blocos_intermediario.html" class="placas-card" target="_blank">
-                                <div class="placas-card-preview">
-                                    <img src="../assets/imagens/placas_convergente.jpg" alt="Versão intermediária">
-                                </div>
-                                <div class="placas-card-info">
-                                    <div class="placas-card-title">Versão Intermediária</div>
-                                    <div class="placas-card-desc">Relevo hipsométrico, eventos em destaque (terremotos, vulcões, nuvem de cinzas) e laços de convecção animados. 4 tipos de limite.</div>
-                                </div>
-                            </a>
-                            <a href="./placas-tectonicas/blocos_tectonicos_v2.html" class="placas-card" target="_blank">
-                                <div class="placas-card-preview">
-                                    <img src="../assets/imagens/placas_colisao.jpg" alt="Versão completa">
-                                </div>
-                                <div class="placas-card-info">
-                                    <div class="placas-card-title">Versão Completa</div>
-                                    <div class="placas-card-desc">6 tipos de limite (dorsal, rifte continental, oceânica × continental, oceânica × oceânica, colisão, transformante). Inclui roteiro de perguntas, quiz, mapa de ocorrência e escala real.</div>
-                                </div>
-                            </a>
-                        </div>
-                    </div>
+                <div class="placas-tabs">
+                    <button type="button" class="on" data-src="./placas-tectonicas/blocos_tectonicos_v2.html">Completa</button>
+                    <button type="button" data-src="./placas-tectonicas/blocos_simples.html">Para slides</button>
+                    <a id="placas-full" href="./placas-tectonicas/blocos_tectonicos_v2.html" target="_blank">Abrir em tela inteira</a>
                 </div>
+                <iframe id="placas-frame" src="./placas-tectonicas/blocos_tectonicos_v2.html" title="Animação das placas tectônicas" allow="fullscreen"></iframe>
+                <p class="placas-intro">Animações dos limites de placas tectônicas para sala de aula. Arraste o bloco para girar. <strong>Ferramentas:</strong> JavaScript · Canvas 2D</p>
             </div>
         </section>
-        <div id="footer-placeholder"></div>
-        <script>
-            fetch('../footer.html')
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('footer-placeholder').innerHTML = data;
-                });
-        </script>
     </div>
     <style>
-        .placas-links-container {
-            width: 100%;
-            margin-top: 2rem;
-        }
-        .placas-cards {
-            display: flex;
-            flex-direction: column;
-            gap: 1.4rem;
-        }
-        .placas-card {
-            display: flex;
-            gap: 1.4rem;
-            background: var(--bg-secondary, #f8f8f8);
-            border: 1px solid var(--border-color, #e0e0e0);
-            border-radius: 10px;
-            overflow: hidden;
-            text-decoration: none;
-            color: inherit;
-            transition: box-shadow 0.2s, border-color 0.2s;
-        }
-        .placas-card:hover {
-            box-shadow: 0 4px 18px rgba(0,0,0,0.12);
-            border-color: var(--accent, #888);
-        }
-        .placas-card-preview {
-            flex: 0 0 220px;
-            overflow: hidden;
-        }
-        .placas-card-preview img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        .placas-card-info {
-            padding: 1.1rem 1.2rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        .placas-card-title {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: var(--text-primary, #111);
-        }
-        .placas-card-desc {
-            font-size: 0.88rem;
-            color: var(--text-secondary, #555);
-            line-height: 1.5;
-        }
-        @media (max-width: 600px) {
-            .placas-card {
-                flex-direction: column;
-            }
-            .placas-card-preview {
-                flex: 0 0 160px;
-                height: 160px;
-            }
-        }
+        #project { min-height: 0; }
+        #project > .container { width: 96vw; margin-left: calc(50% - 48vw); }
+        #project .header h2 { font-size: 1.2rem; margin: 6px 0 0; }
+        #project .header hr { display: none; }
+        .placas-intro { margin: 6px 0; font-size: 0.85rem; }
+        .placas-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+        .placas-tabs button { font: inherit; cursor: pointer; border: 1px solid #ccc; background: #fff; border-radius: 999px; padding: 4px 14px; }
+        .placas-tabs button.on { background: #111; border-color: #111; color: #fff; }
+        .placas-tabs a { margin-left: auto; color: inherit; font-size: 0.9rem; }
+        #placas-frame { display: block; width: 100%; height: 75vh; min-height: 420px; border: 1px solid #e0e0e0; border-radius: 10px; background: #fff; box-sizing: border-box; }
     </style>
     <script src="../js/scripts.js"></script>
+    <script>
+        const frame = document.getElementById('placas-frame');
+        function fitFrame() {
+            const top = frame.getBoundingClientRect().top + window.scrollY;
+            const intro = document.querySelector('.placas-intro').offsetHeight;
+            frame.style.height = (window.innerHeight - top - intro - 14) + 'px';
+        }
+        window.addEventListener('resize', fitFrame);
+        window.addEventListener('load', fitFrame);
+        new ResizeObserver(fitFrame).observe(document.getElementById('header-placeholder'));
+        document.querySelectorAll('.placas-tabs button').forEach(button => button.addEventListener('click', () => {
+            document.querySelectorAll('.placas-tabs button').forEach(other => other.classList.toggle('on', other === button));
+            document.getElementById('placas-frame').src = button.dataset.src;
+            document.getElementById('placas-full').href = button.dataset.src;
+        }));
+    </script>
 </body>
 </html>
